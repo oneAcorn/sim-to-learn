@@ -16,6 +16,8 @@ var scene_overlay: Control
 var sliders := {}
 var values := {}
 var record_values: Array = []
+var formula_popup: PopupPanel
+var formula_readings: Array[Label] = []
 var coordinates: Array = []
 var measure_buttons: Array[Button] = []
 var live_distance: Label
@@ -290,6 +292,7 @@ func truth(parent: Control) -> void:
 	var c := column(pad(panel(parent,PAPER,10,LINE),18,15,18,15),10)
 	var h := heading(c,"coords","坐标真值")
 	space(h)
+	action(h,"计算公式",open_formulas)
 	h.add_child(label("mm",15,MUTE,mono))
 	rule(c,LINE)
 	var t := GridContainer.new()
@@ -309,3 +312,60 @@ func truth(parent: Control) -> void:
 			t.add_child(v)
 			xyz.append(v)
 		coordinates.append(xyz)
+
+func open_formulas() -> void:
+	if not formula_popup:
+		build_formulas()
+	for i in 2:
+		var point: String = ["A","B"][i]
+		var distance: String = record_values[i][0].text
+		if distance == "—":
+			formula_readings[i].text = "%s 点尚无记录，关闭后可瞄准并测量 %s。" % [point,point]
+		else:
+			var angle: String = record_values[i][1].text
+			formula_readings[i].text = "%s 点     %s = %s mm       %s = %s°" % [point,["a","b"][i],distance,["α","β"][i],angle]
+	formula_popup.popup_centered_clamped(Vector2i(670,640),0.94)
+
+func build_formulas() -> void:
+	formula_popup = PopupPanel.new()
+	var popup_theme := Theme.new()
+	popup_theme.default_font = regular
+	popup_theme.set_stylebox("panel","PopupPanel",style(PAPER,10,LINE))
+	formula_popup.theme = popup_theme
+	host.add_child(formula_popup)
+	var content := MarginContainer.new()
+	formula_popup.add_child(content)
+	var page := column(pad(content,23,17,23,17),12)
+	var header := heading(page,"coords","手动计算公式")
+	space(header)
+	action(header,"关闭",formula_popup.hide)
+	rule(page,LINE)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	var body := column(scroll,12)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var setup := column(body,3)
+	setup.add_child(label("以左点 A 为原点，+X 向左，+Y 向下，+Z 朝向黑板。",16))
+	setup.add_child(label("A = (0, 0, 0)     B = (−L, 0, 0)     L = %.0f mm" % (host.BASELINE_M*1000),16,INK,mono))
+	var inputs := column(pad(panel(body,"e6ede1"),14,9,14,9),2)
+	inputs.add_child(label("测量记录 · 斜距与光束下倾角",16,INK,bold))
+	for i in 2:
+		var reading_label := label("",16)
+		inputs.add_child(reading_label)
+		formula_readings.append(reading_label)
+	var emitter := column(body,3)
+	emitter.add_child(label("激光发射口   E = (x, y, z)",19,TEAL,bold))
+	emitter.add_child(label("x = (b² − a² − L²) / (2L)",18,INK,mono))
+	emitter.add_child(label("y = −a sin(α)",18,INK,mono))
+	emitter.add_child(label("z = −√(a² − x² − y²)",18,INK,mono))
+	emitter.add_child(label("两点等高，可用 −b sin(β) 核对 y。发射口在黑板前方，z 取负根。",15,MUTE))
+	rule(body,LINE)
+	var camera := column(body,3)
+	camera.add_child(label("相机光心   C",19,TEAL,bold))
+	camera.add_child(label("两束光位于同一俯仰平面，用发射口到黑板的高度差与深度差求俯角 θ。",15,MUTE))
+	camera.add_child(label("θ = atan2(−y, −z)",18,INK,mono))
+	camera.add_child(label("C = (x, y − h cos(θ), z + h sin(θ))",18,INK,mono))
+	camera.add_child(label("h = %.0f mm，为光心沿相机局部向下到发射口的距离。" % (host.OFFSET_M*1000),15,MUTE))
+	body.add_child(label("长度统一用 mm，手算时将计算器设为角度制（DEG）。",15,MUTE))
