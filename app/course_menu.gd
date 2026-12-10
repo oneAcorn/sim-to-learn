@@ -19,7 +19,7 @@ func _ready() -> void:
 	heading.add_child(ui.label("拖动图上的点，改变实验参数，把观察到的变化一步步算出来。", 19, UI.MUTE))
 	var courses := ui.row(page, 24)
 	courses.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	course(courses, false, "数学   /   微积分", "斜率与面积", "让割线靠近切线，再用一列矩形测量曲线下的有向面积。", CALCULUS)
+	course(courses, false, "数学   /   微积分入门", "小车的速度与路程", "拨动计时器看小车走多远，从里程表和速度表读懂导数与积分。", CALCULUS)
 	course(courses, true, "测绘   /   空间定位", "双点空间后方交会", "在三维教室里瞄准两个靶点，用斜距和倾角推算相机位置。", RESECTION)
 
 func course(parent: Control, survey: bool, field: String, title: String, description: String, path: String) -> void:

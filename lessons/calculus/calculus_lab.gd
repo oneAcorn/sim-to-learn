@@ -3,9 +3,12 @@ extends Control
 const UI = preload("res://shared/ui.gd")
 const Model = preload("res://lessons/calculus/calculus_model.gd")
 const Plot = preload("res://lessons/calculus/function_plot.gd")
+const Journey = preload("res://lessons/calculus/first_journey.gd")
+var journey := Journey.new()
+var exploration: Control
 var ui := UI.new()
 var model := Model.new()
-var plot := Plot.new()
+var plot: Plot
 var mode_buttons: Array[Button] = []
 var curve_buttons: Array[Button] = []
 var legends: Array[Label] = []
@@ -23,15 +26,28 @@ var practicing := false
 
 func _ready() -> void:
 	get_window().min_size = Vector2i(960, 600)
-	var page := ui.page(self, 40, 24, 14)
+	add_child(journey)
+	journey.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	journey.explore_requested.connect(open_exploration)
+
+func open_exploration() -> void:
+	journey.hide()
+	if exploration:
+		exploration.show()
+		return
+	exploration = Control.new()
+	add_child(exploration)
+	exploration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var page := ui.page(exploration, 40, 24, 14)
 	var mast := ui.row(page, 16)
 	mast.add_child(ui.label("simulate-to-learn", 21, UI.DARK, ui.mono))
 	mast.add_child(ui.label("/     数学", 16, UI.MUTE))
 	ui.space(mast)
+	ui.action(mast, "回到小车课", func(): exploration.hide(); journey.show())
 	ui.action(mast, "←   课程目录", func(): get_tree().change_scene_to_file("res://main.tscn"))
 	ui.rule(page, "bccabe")
 	var head := ui.row(page, 8)
-	head.add_child(ui.label("斜率与面积", 39, UI.INK, ui.bold))
+	head.add_child(ui.label("自由实验 · 斜率与面积", 39, UI.INK, ui.bold))
 	ui.space(head)
 	for mode_name in ["导数实验", "定积分实验"]:
 		mode_buttons.append(ui.action(head, mode_name, change_mode.bind(mode_buttons.size())))
@@ -60,6 +76,7 @@ func build_graph(parent: Control) -> void:
 		var item := ui.label("", 14, color.to_html(), ui.bold)
 		legend.add_child(item)
 		legends.append(item)
+	plot = Plot.new()
 	plot.model = model
 	plot.font = ui.mono
 	plot.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -68,6 +85,7 @@ func build_graph(parent: Control) -> void:
 	plot.picked_x.connect(move_point)
 	ui.rule(chart, "44655a")
 	gesture = ui.label("", 15, "bfcec0")
+	gesture.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chart.add_child(gesture)
 
 func build_controls(parent: Control) -> void:
@@ -119,7 +137,7 @@ func build_notes(parent: Control) -> void:
 	ui.rule(c, UI.LINE)
 	question = note(c, "", 19, UI.INK, ui.bold)
 	solution = ui.column(c, 12)
-	for caption in ["读图", "代入", "求精确值"]:
+	for caption in ["从图上读数", "用读数来估计", "用公式算出结果"]:
 		var section := ui.column(solution, 3)
 		section.add_child(ui.label(caption, 15, UI.TEAL, ui.bold))
 		steps.append(note(section, "", 18, UI.INK))
@@ -214,7 +232,7 @@ func refresh() -> void:
 	legends[1].text = "━  割线 AB" if diff else "■  正贡献"
 	legends[2].text = "┄  切线" if diff else "■  负贡献"
 	legends[1].visible = not diff or model.gap_index != 0
-	gesture.text = "点击或拖动图面移动取点 A，调节 h 移动另一点 B。" if diff else "点击或拖动图面移动上限 b。每个矩形的高度取自区间中点。"
+	gesture.text = "x 表示输入的数，f(x) 是对应的高度。拖动图面移动 A，h 是从 A 到 B 的横向变化量。" if diff else "从 a 算到 b。每小段用中点的高度乘宽度，再把结果相加。拖动图面改变终点 b。"
 	refine.text = "将 h 减半" if diff else "矩形数加倍"
 	refine.disabled = absi(model.gap_index) <= 1 if diff else model.subdivision_power == 6
 	solution.visible = not practicing
@@ -259,5 +277,5 @@ func integral_notes() -> void:
 			substitution = "[(%s)⁴ − (%s)⁴] / 4\n    − [(%s)² − (%s)²] / 2" % [b, a, b, a]
 		_:
 			substitution = "cos(%s) − cos(%s)" % [a, b]
-	steps[2].text = "原函数 F(x) = %s\n定积分 = F(b) − F(a)\n= %s\n≈ %s" % [Model.PRIMITIVES[model.curve], substitution, Model.num(model.integral(), 6)]
+	steps[2].text = "找一个求导后等于 f 的函数，叫原函数。\nF(x) = %s\n定积分 = F(b) − F(a)\n= %s\n≈ %s" % [Model.PRIMITIVES[model.curve], substitution, Model.num(model.integral(), 6)]
 	steps[3].text = "矩形和与定积分相差约 %s。%s" % [Model.num(absf(model.midpoint_sum() - model.integral()), 6), "交换上下限会改变积分的符号。" if model.a != model.b else "上下限重合，积分为 0。"]
