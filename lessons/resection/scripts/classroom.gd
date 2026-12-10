@@ -1,6 +1,6 @@
 extends Node3D
 
-const G = preload("res://scripts/geometry.gd")
+const G = preload("res://lessons/resection/scripts/geometry.gd")
 const WALL := "dddcd2"
 const TRIM := "84978d"
 const OAK := "c19866"

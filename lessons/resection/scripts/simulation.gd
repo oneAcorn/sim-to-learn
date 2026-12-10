@@ -1,9 +1,9 @@
 extends Control
 
-const Room = preload("res://scripts/classroom.gd")
-const G = preload("res://scripts/geometry.gd")
-const Hud = preload("res://scripts/hud.gd")
-const Overlay = preload("res://scripts/overlay.gd")
+const Room = preload("res://lessons/resection/scripts/classroom.gd")
+const G = preload("res://lessons/resection/scripts/geometry.gd")
+const Hud = preload("res://lessons/resection/scripts/hud.gd")
+const Overlay = preload("res://lessons/resection/scripts/overlay.gd")
 const OPTICAL_CENTER := Vector3(-1.34,2.94,0.32)
 const OFFSET_M := 0.050
 const BASELINE_M := 1.000

@@ -1,16 +1,6 @@
-extends RefCounted
+extends "res://shared/ui.gd"
 
-const Glyph = preload("res://scripts/glyph.gd")
-const BG := "f1f3ed"
-const PAPER := "fcfdf8"
-const INK := "203d34"
-const MUTE := "586d61"
-const LINE := "d4dbd0"
-const DARK := "203f35"
-const LIME := "d8ef94"
-const PALE := "b8cdbd"
-const TEAL := "167659"
-const AMBER := "e8ad56"
+const Glyph = preload("res://lessons/resection/scripts/glyph.gd")
 var viewport_container: SubViewportContainer
 var scene_overlay: Control
 var sliders := {}
@@ -24,28 +14,7 @@ var live_distance: Label
 var live_angle: Label
 var aim_status: Label
 var view_buttons: Array[Button] = []
-var regular := SystemFont.new()
-var bold := SystemFont.new()
-var mono := SystemFont.new()
 var host: Control
-
-func style(fill: String, radius := 8, border := "") -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(fill)
-	s.set_corner_radius_all(radius)
-	if border != "":
-		s.set_border_width_all(1)
-		s.border_color = Color(border)
-	return s
-
-func label(value: String, px := 16, color := INK, font: Font = null) -> Label:
-	var n := Label.new()
-	n.text = value
-	n.add_theme_font_size_override("font_size",px)
-	n.add_theme_color_override("font_color",Color(color))
-	if font:
-		n.add_theme_font_override("font",font)
-	return n
 
 func icon(symbol: String, color: String, extent := 24) -> Control:
 	var g := Glyph.new()
@@ -55,69 +24,6 @@ func icon(symbol: String, color: String, extent := 24) -> Control:
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return g
 
-func pad(parent: Control, l: int, t: int, r: int, b: int) -> MarginContainer:
-	var m := MarginContainer.new()
-	for pair in [["left",l],["top",t],["right",r],["bottom",b]]:
-		m.add_theme_constant_override("margin_"+str(pair[0]),pair[1])
-	parent.add_child(m)
-	return m
-
-func panel(parent: Control, fill: String, radius := 10, border := "") -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel",style(fill,radius,border))
-	parent.add_child(p)
-	return p
-
-func column(parent: Control,gap := 8) -> VBoxContainer:
-	var c := VBoxContainer.new()
-	c.add_theme_constant_override("separation",gap)
-	parent.add_child(c)
-	return c
-
-func row(parent: Control,gap := 8) -> HBoxContainer:
-	var c := HBoxContainer.new()
-	c.add_theme_constant_override("separation",gap)
-	parent.add_child(c)
-	return c
-
-func space(parent: HBoxContainer) -> void:
-	var c := Control.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(c)
-
-func rule(parent: Control, color: String) -> void:
-	var line := ColorRect.new()
-	line.color = Color(color)
-	line.custom_minimum_size.y = 1
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(line)
-
-func action(parent: Control, value: String, callback: Callable, fill := PAPER, fg := INK, edge := LINE) -> Button:
-	var b := Button.new()
-	b.text = value
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size",15)
-	for state in ["normal","hover","pressed","focus"]:
-		var s := style(fill,6,edge)
-		s.content_margin_left = 13
-		s.content_margin_right = 13
-		s.content_margin_top = 6
-		s.content_margin_bottom = 6
-		if state == "hover":
-			s.bg_color = s.bg_color.lerp(Color(TEAL),0.12)
-		if state == "pressed":
-			s.bg_color = s.bg_color.lerp(Color(TEAL),0.22)
-		if state == "focus":
-			s.draw_center = false
-			s.set_border_width_all(2)
-			s.border_color = Color("6fae8c")
-		b.add_theme_stylebox_override(state,s)
-	for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
-		b.add_theme_color_override(state,Color(fg))
-	parent.add_child(b)
-	b.pressed.connect(callback)
-	return b
-
 func heading(parent: Control, symbol: String, title: String) -> HBoxContainer:
 	var h := row(parent,9)
 	h.add_child(icon(symbol,TEAL))
@@ -126,10 +32,6 @@ func heading(parent: Control, symbol: String, title: String) -> HBoxContainer:
 
 func build(root: Control) -> void:
 	host = root
-	regular.font_names = PackedStringArray(["PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei","Arial Unicode MS"])
-	bold.font_names = regular.font_names
-	bold.font_weight = 650
-	mono.font_names = PackedStringArray(["Menlo","Consolas","DejaVu Sans Mono"])
 	var theme := Theme.new()
 	theme.default_font = regular
 	root.theme = theme
@@ -151,6 +53,7 @@ func build(root: Control) -> void:
 	var led := label("●  模拟运行中",14,TEAL,bold)
 	header.add_child(led)
 	action(header,"重置实验",host.reset_experiment)
+	action(header,"返回课程",func(): host.get_tree().change_scene_to_file("res://main.tscn"))
 	var body := row(page,16)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left := column(body,14)
@@ -223,24 +126,7 @@ func control_field(parent: Control,key: String,title: String,low: float,high: fl
 	s.step = step
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.custom_minimum_size.y = 26
-	for track in [["slider","dbe3d9"],["grabber_area","579378"],["grabber_area_highlight","327856"]]:
-		var rail := style(track[1],3)
-		rail.content_margin_top = 2
-		rail.content_margin_bottom = 2
-		s.add_theme_stylebox_override(track[0],rail)
-	s.add_theme_constant_override("center_grabber",1)
-	for k in ["grabber","grabber_highlight"]:
-		var img := GradientTexture2D.new()
-		img.width = 16
-		img.height = 16
-		img.fill = GradientTexture2D.FILL_RADIAL
-		img.fill_from = Vector2(0.5,0.5)
-		img.fill_to = Vector2(1,0.5)
-		var grad := Gradient.new()
-		grad.offsets = PackedFloat32Array([0,0.53,0.56,0.88,1])
-		grad.colors = PackedColorArray([Color(PAPER),Color(PAPER),Color(TEAL),Color(TEAL),Color(TEAL,0)])
-		img.gradient = grad
-		s.add_theme_icon_override(k,img)
+	style_slider(s)
 	c.add_child(s)
 	sliders[key] = s
 	s.value_changed.connect(host.adjust.bind(key))
