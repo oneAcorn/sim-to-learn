@@ -1,7 +1,8 @@
 extends Control
 
 # Each course cover is a scale-independent diagram on a 560 × 256 drafting sheet.
-var survey := false
+enum Kind { CALCULUS, SURVEY, VECTORS }
+var kind := Kind.CALCULUS
 var lettering := SystemFont.new()
 const MINT := Color("#bbecbd")
 const HONEY := Color("#ffc67b")
@@ -19,17 +20,38 @@ func annotation(p: Vector2, words: String, color: Color, px := 13) -> void:
 	draw_string(lettering, p, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 
 func _draw() -> void:
-	var bg := Color("#283f4a") if survey else Color("#18423f")
+	var bg := Color("#283f4a") if kind == Kind.SURVEY else Color("#18423f")
+	if kind == Kind.VECTORS:
+		bg = Color("#1d3544")
 	draw_rect(Rect2(Vector2.ZERO, size), bg)
 	for x in range(16, int(size.x), 24):
 		for y in range(12, int(size.y), 24):
 			draw_circle(Vector2(x, y), 1, Color(PALE, 0.16), true, -1, true)
 	var scale_factor := minf(size.x / 560.0, size.y / 256.0)
 	draw_set_transform((size - Vector2(560, 256) * scale_factor) / 2, 0, Vector2.ONE * scale_factor)
-	if survey:
-		draw_survey()
-	else:
-		draw_calculus()
+	match kind:
+		Kind.SURVEY: draw_survey()
+		Kind.VECTORS: draw_vectors()
+		Kind.CALCULUS: draw_calculus()
+
+func draw_vectors() -> void:
+	var o := Vector2(122, 202)
+	var a := Vector2(199, -32)
+	var b := Vector2(75, -116)
+	var tip := o + a + b
+	draw_colored_polygon(PackedVector2Array([o, o+a, tip, o+b]), Color(HONEY, 0.12))
+	draw_dashed_line(o+a, tip, Color(PALE, 0.65), 2, 7)
+	draw_dashed_line(o+b, tip, Color(PALE, 0.65), 2, 7)
+	for data in [[a, MINT], [b, Color("#92cef2")], [a+b, HONEY]]:
+		var delta: Vector2 = data[0]
+		var v := delta.normalized()
+		var end := o + delta
+		line(o, end - 8*v, data[1], 3)
+		draw_colored_polygon(PackedVector2Array([end, end-15*v+6*v.orthogonal(), end-15*v-6*v.orthogonal()]), data[1])
+	annotation(o+a+Vector2(5, 16), "a", MINT, 18)
+	annotation(o+b+Vector2(-19, -4), "b", Color("#92cef2"), 18)
+	annotation(tip+Vector2(9, 2), "a + b", HONEY, 20)
+	annotation(o+Vector2(-18, 19), "O", PALE, 16)
 
 func parabola(x: float) -> Vector2:
 	return Vector2(234 + x * 75, 213 - x * x * 26)

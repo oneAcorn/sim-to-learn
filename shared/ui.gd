@@ -16,9 +16,15 @@ var bold := SystemFont.new()
 var mono := SystemFont.new()
 
 func _init() -> void:
-	regular.font_names = PackedStringArray(["PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei","Arial Unicode MS"])
-	bold.font_names = regular.font_names
+	var cjk_families := PackedStringArray(["Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Arial Unicode MS"])
 	bold.font_weight = 650
+	for font: SystemFont in [regular, bold]:
+		font.font_names = PackedStringArray(["PingFang SC"]) + cjk_families
+		# SystemFont selects one family. Supply another face for missing glyphs.
+		var fallback := SystemFont.new()
+		fallback.font_names = cjk_families
+		fallback.font_weight = font.font_weight
+		font.fallbacks = [fallback]
 	mono.font_names = PackedStringArray(["Menlo","Consolas","DejaVu Sans Mono"])
 
 func style(fill: String, radius := 8, border := "") -> StyleBoxFlat:
