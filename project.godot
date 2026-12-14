@@ -12,9 +12,9 @@ config_version=5
 
 config/name="simulate-to-learn"
 run/main_scene="res://main.tscn"
-run/main_scene.resection_standalone="res://lessons/resection/two_point_resection.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+run/main_scene.resection_standalone="res://lessons/resection/two_point_resection.tscn"
 
 [display]
 
@@ -24,6 +24,10 @@ window/size/window_width_override=1280
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/resection_export/plugin.cfg")
 
 [input_devices]
 
