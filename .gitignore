@@ -1,3 +1,11 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Android build outputs and local signing keys
+/build/android/*.apk
+/build/android/*.idsig
+*.keystore
+*.jks
+*.p12
+*.pfx

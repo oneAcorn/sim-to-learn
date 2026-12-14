@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c7qn0gr8hq80e"]
 
-[ext_resource type="Script" path="res://lessons/resection/scripts/simulation.gd" id="1"]
+[ext_resource type="Script" uid="uid://sq00o242367e" path="res://lessons/resection/scripts/simulation.gd" id="1"]
 
-[node name="TwoPointResection" type="Control"]
+[node name="TwoPointResection" type="Control" unique_id=666537931]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

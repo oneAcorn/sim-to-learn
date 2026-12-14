@@ -53,7 +53,8 @@ func build(root: Control) -> void:
 	var led := label("●  模拟运行中",14,TEAL,bold)
 	header.add_child(led)
 	action(header,"重置实验",host.reset_experiment)
-	action(header,"返回课程",func(): host.get_tree().change_scene_to_file("res://main.tscn"))
+	if not OS.has_feature("resection_standalone"):
+		action(header,"返回课程",func(): host.get_tree().change_scene_to_file("res://main.tscn"))
 	var body := row(page,16)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left := column(body,14)
@@ -98,7 +99,8 @@ func scene_panel(parent: Control) -> void:
 	scene_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rule(c,LINE)
 	var footer := row(pad(c,16,8,16,8),8)
-	footer.add_child(label("拖动环视   ·   滚轮缩放   ·   拖动 A / B 调整点高",14,MUTE))
+	var zoom_hint := "双指缩放" if OS.has_feature("android") else "滚轮缩放"
+	footer.add_child(label("拖动环视   ·   %s   ·   拖动 A / B 调整点高" % zoom_hint,14,MUTE))
 	space(footer)
 	footer.add_child(label("L  1000 mm",14,TEAL,mono))
 
